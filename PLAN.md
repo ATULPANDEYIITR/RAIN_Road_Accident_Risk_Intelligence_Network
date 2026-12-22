@@ -13,10 +13,10 @@ RAIN (Road Accident Risk Intelligence Network) provides an explainable, stateles
 - [x] Automated tests cover score boundaries, factor contributions, defaults, validation, API behaviour, and batch limits.
 - [x] Runtime dependencies are minimal and bounded; no credentials or secrets are committed.
 - [x] A container image is configured to run as a non-root user with a health check.
-- [x] CI is configured to lint, check formatting, test, compile, build a wheel, and build the container.
+- [x] CI lints, checks formatting, tests, compiles, builds a wheel, and builds/validates the container.
 - [x] README, architecture, scoring methodology, configuration, deployment, changelog, and troubleshooting documentation are complete.
 - [x] The app installs, tests, and starts locally using the documented commands.
-- [ ] A fresh GitHub Actions checkout completes all verification jobs successfully.
+- [x] A fresh GitHub Actions checkout completed all verification jobs successfully on commit `3751cc3cdae20790ded7154f30bc54d0435dda9d` (run #7).
 - [ ] A backup/release Git tag is created when the connected GitHub capabilities permit it.
 - [ ] A hosted live URL is available when an authorised deployment target and credentials exist.
 
@@ -40,11 +40,12 @@ RAIN (Road Accident Risk Intelligence Network) provides an explainable, stateles
 ### P3 — Delivery engineering
 - [x] Add project metadata, lint/test CI, Dockerfile, and Compose configuration.
 - [x] Keep the service stateless and avoid database, external API, or paid-service requirements.
+- [x] Bind the default Compose host port to loopback to avoid accidental public exposure.
 
 ### P4 — Documentation and release
 - [x] Complete user/developer documentation and changelog.
 - [x] Rebuild the application in a clean local working directory from the committed source content and run README setup commands.
-- [ ] Verify remote CI and publish a release tag where supported.
+- [x] Verify remote CI; tag publication remains blocked by the connected GitHub capabilities.
 
 ## Constraints and decisions
 
