@@ -1,0 +1,18 @@
+services:
+  rain-api:
+    build: .
+    image: rain-road-risk:local
+    ports:
+      - "${RAIN_PORT:-8000}:8000"
+    environment:
+      RAIN_HOST: 0.0.0.0
+      RAIN_PORT: 8000
+      RAIN_LOG_LEVEL: ${RAIN_LOG_LEVEL:-INFO}
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
