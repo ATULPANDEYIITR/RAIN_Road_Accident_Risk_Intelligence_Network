@@ -1,6 +1,6 @@
 """Backward-compatible entry point for the RAIN demonstration."""
 
-import runpy  # noqa: I001
+import runpy
 
 
 if __name__ == "__main__":

@@ -34,9 +34,7 @@ app = FastAPI(
 
 
 @app.exception_handler(RequestValidationError)
-async def validation_error_handler(
-    request: Request, exc: RequestValidationError
-) -> JSONResponse:
+async def validation_error_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
     """Return actionable validation details without echoing raw request values."""
     del request
     details = [

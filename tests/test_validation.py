@@ -39,9 +39,7 @@ def test_batch_must_contain_one_to_one_hundred_assessments() -> None:
     too_many = client.post(
         "/api/v1/risk-assessments/batch",
         json={
-            "assessments": [
-                {"speed_limit_kmh": 50, "observed_speed_kmh": 45} for _ in range(101)
-            ]
+            "assessments": [{"speed_limit_kmh": 50, "observed_speed_kmh": 45} for _ in range(101)]
         },
     )
 
@@ -50,9 +48,7 @@ def test_batch_must_contain_one_to_one_hundred_assessments() -> None:
 
 
 def test_segment_identifier_is_trimmed_and_cannot_be_blank() -> None:
-    segment = RoadSegmentInput(
-        segment_id="  A-19  ", speed_limit_kmh=50, observed_speed_kmh=45
-    )
+    segment = RoadSegmentInput(segment_id="  A-19  ", speed_limit_kmh=50, observed_speed_kmh=45)
     assert segment.segment_id == "A-19"
 
     response = client.post(
