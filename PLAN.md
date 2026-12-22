@@ -2,19 +2,19 @@
 
 ## Project scope
 
-RAIN (Road Accident Risk Intelligence Network) provides an explainable, stateless road-segment risk screening API.The initial implementation uses a documented deterministic heuristic because the repository contains no training data, validated statistical model, or calibration evidence. Its score is a prioritisation index, not an estimated crash probability and not a substitute for engineering judgement, emergency response, or an official road-safety assessment.
+RAIN (Road Accident Risk Intelligence Network) provides an explainable, stateless road-segment risk screening API. The initial implementation uses a documented deterministic heuristic because the repository contains no training data, validated statistical model, or calibration evidence. Its score is a prioritisation index, not an estimated crash probability and not a substitute for engineering judgement, emergency response, or an official road-safety assessment.
 
 ## Definition of done
 
-- [x] I documented domain model accepts validated road and traffic conditions.
+- [x] A documented domain model accepts validated road and traffic conditions.
 - [x] A deterministic risk engine returns a bounded 0â€“100 index, risk band, contributing factors, assumptions, and practical recommendations.
-- [x] A versioned HTTP OI supports health, model metadata, single-segment assessment, and bounded batch assessment.
+- [x] A versioned HTTP API supports health, model metadata, single-segment assessment, and bounded batch assessment.
 - [x] Invalid, missing, unknown, and out-of-range input is handled with explicit defaults or useful validation responses.
 - [x] Automated tests cover score boundaries, factor contributions, defaults, validation, API behaviour, and batch limits.
 - [x] Runtime dependencies are minimal and bounded; no credentials or secrets are committed.
 - [x] A container image is configured to run as a non-root user with a health check.
 - [x] CI is configured to lint, check formatting, test, compile, build a wheel, and build the container.
-- [x] PNEAFEWGQY and architecture, scoring methodology, configuration, deployment, changelog, and troubleshooting documentation are complete.
+- [x] README, architecture, scoring methodology, configuration, deployment, changelog, and troubleshooting documentation are complete.
 - [x] The app installs, tests, and starts locally using the documented commands.
 - [ ] A fresh GitHub Actions checkout completes all verification jobs successfully.
 - [ ] A backup/release Git tag is created when the connected GitHub capabilities permit it.
@@ -38,4 +38,21 @@ RAIN (Road Accident Risk Intelligence Network) provides an explainable, stateles
 - [x] Run tests, compilation, package installation, and application smoke tests locally.
 
 ### P3 â€” Delivery engineering
-- [x] [Y›Ú™XİY]Y]K[İ\İÒKØÚÙ\™š[K[™ÛÛ\ÜÙHÛÛ™šYİ\˜][Û‹‚‹HŞHÙY\HÙ\šXÙHİ][\ÜÈ[™]›ÚY]X˜\ÙK^\›˜[TKÜˆZY\Ù\šXÙH™\]Z\™[Y[Ë‚‚ˆÈÈÈ8 %Øİ[Y[][Ûˆ[™™[X\ÙB‹HŞHÛÛ\]H\Ù\‹Ù]™[Ü\ˆØİ[Y[][Ûˆ[™Ú[™Ù[ÙË‚‹HŞH™XZ[H\XØ][Ûˆ[ˆHÛX[ˆØØ[ÛÜšÚ[™È\™XİÜHœ›ÛHHÛÛ[Z]YÛİ\˜ÙHÛÛ[[™[ˆ‘PQQHÙ]\ÛÛ[X[™Ë‚‹HÈH™\šYH™[[İHÒH[™X›\ÚH™[X\ÙHYÈÚ\™Hİ\ÜY‚‚ˆÈÈÛÛœİ˜Z[È[™XÚ\Ú[ÛœÂ‚‹Hİ\ÜY[[YNˆ]ÛˆËŒLKLËŒLË‚‹HHÙ\šXÙHÚ[›İÛZ[H™YXİ]™HXØİ\˜XŞHÚ]İ][™\[™[H˜[Y]Y]K‚‹HZ\ÜÚ[™ÈÜ[Û˜[ØœÙ\˜][ÛœÈ\ÙH^XÚ]Y˜][È[™\™H™\ÜY\È\Üİ[\[ÛœË‚‹H˜]Ú™\]Y\İÈ\™H›İ[™YÈLÙYÛY[Ë‚‹H›È\Ù\ˆ]H\È\œÚ\İYHHÙ\šXÙK‚‹H\Ş[Y[\ÈÛÛZ[™\‹\™XYNÈ›ÈX›XÈÜİ[™È\™Ù]Üˆ\Ş[Y[Ü™Y[X[ÈÙ\™H™\Ù[[ˆH[š]X[™\ÜÚ]ÜK‚‹HHÚ]XˆÛÛ›™Xİ[Ûˆ\ÙY›Üˆ\È\ÚÈ^ÜÙ\È›ÈYËXÜ™X][ÛˆXİ[Û‹ˆHÜšYÚ[˜[ÛÛ[Z]\È™\Ù\™YHH˜XÚİ\X™Y›Ü™KXYÙ[œ˜[˜Ú[œİXY‚‹H\™XİÚ]ÛÛ™Hœ›ÛHH^Xİ][ÛˆÛÛZ[™\ˆ\È›ØÚÙYH”ËÛ™]ÛÜšÈ™\ÛÛ][Û‹ˆHÛİ\˜ÙHØ\È™XÛÛœİXİYœ›ÛH]][XØ]YÚ]Xˆ™XYÈ›ÜˆØØ[\İÎÈÚ]XˆXİ[ÛœÈ›İšY\È[ˆ[™\[™[™[[İHÚXÚÛİ]ØZ[‚
+- [x] Add project metadata, lint/test CI, Dockerfile, and Compose configuration.
+- [x] Keep the service stateless and avoid database, external API, or paid-service requirements.
+
+### P4 â€” Documentation and release
+- [x] Complete user/developer documentation and changelog.
+- [x] Rebuild the application in a clean local working directory from the committed source content and run README setup commands.
+- [ ] Verify remote CI and publish a release tag where supported.
+
+## Constraints and decisions
+
+- Supported runtime: Python 3.11â€“3.13.
+- The service will not claim predictive accuracy without independently validated data.
+- Missing optional observations use explicit defaults and are reported as assumptions.
+- Batch requests are bounded to 100 segments.
+- No user data is persisted by the service.
+- Deployment is container-ready; no public hosting target or deployment credentials were present in the initial repository.
+- The GitHub connection used for this task exposes no tag-creation action. The original commit is preserved by the `backup-before-agent` branch instead.
+- Direct Git clone from the execution container is blocked by DNS/network resolution. The source was reconstructed from authenticated GitHub reads for local tests; GitHub Actions provides an independent remote checkout/build.

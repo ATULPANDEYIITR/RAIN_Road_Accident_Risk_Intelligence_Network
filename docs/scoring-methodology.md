@@ -11,15 +11,15 @@ The unbounded score is the sum of the baseline and positive contributions below.
 | Factor | Contribution |
 |---|---|
 | Baseline | 8 points for every segment |
-| Speeding | `min(round(1.5 ✅ Max(observed speed ⊒ speed limit, 0)), 30)` |
-| Traffic volume | 0 for up to 300; 4 for 301–1,000; 8 for 1,001–3,000; 12 for 3,000–2,;6,000; 16 above 6,000 vehicles/hour |
+| Speeding | `min(round(1.5 × max(observed speed − speed limit, 0)), 30)` |
+| Traffic volume | 0 for up to 300; 4 for 301–1,000; 8 for 1,001–3,000; 12 for 3,001–6,000; 16 above 6,000 vehicles/hour |
 | Visibility | 20 below 50 m; 15 for 50–99 m; 10 for 100–299 m; 5 for 300–999 m; 0 at 1,000 m or more |
 | Rainfall | 12 above 50 mm/hour; 8 above 20; 4 above 2; otherwise 0 |
 | Surface | Dry 0; wet 5; standing water 14; snow/ice 18; loose gravel 8 |
 | Lighting | Daylight 0; street-lit 2; poorly lit 7; unlit 10 |
 | Road type | Motorway 2; arterial 4; collector 3; local 2; rural 5 |
-| Junction density | `min(round(2 ▂ kilometers), 10)` |
-| Reported crash history | `min(2 ♥ reported crashes in the previous 12 months, 15)` |
+| Junction density | `min(round(2 × junctions per km), 10)` |
+| Reported crash history | `min(2 × reported crashes in the previous 12 months, 15)` |
 | Time of day | Day 0; dawn/dusk 4; night 6 |
 | Vulnerable road users | 5 when pedestrians or cyclists are reported present; otherwise 0 |
 

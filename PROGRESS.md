@@ -31,7 +31,7 @@
 - [x] Add engine, API, validation, and CLI tests.
 - [x] Add Python packaging, runtime/development dependency constraints, CLI and server entry points.
 - [x] Add non-root Docker image configuration, hardened Docker Compose settings, environment example, and GitHub Actions workflow.
-- [x] Plete README, architecture, scoring methodology, contributing guidance, and changelog.
+- [x] Complete README, architecture, scoring methodology, contributing guidance, and changelog.
 
 ## Verification completed locally
 
@@ -48,6 +48,7 @@
 1. `6c32d86e0bc983d75fc4488da323e8120a059fcf` — `docs: add delivery plan and baseline progress`
 2. `bfd1f438ef9a6f0261c0a885f43f63d6a860e4ea` — `feat: implement explainable road risk screening API`
 3. `d0174a0279929c61902071d057416f1ee728d8d2` — `build: add container and CI workflows`
+4. `a942a556b27938af9a991b1f52fba46167da9c88` — `docs: complete setup and project documentation`
 
 ## Constraints / blockers
 
@@ -57,7 +58,7 @@
 - No production hosting provider, deployment credentials, or existing deployment configuration were present. No external hosting or cost-incurring resources were created; there is no live deployment URL.
 
 ## Remaining work
-1. Commit the final documentation, plan, and progress update.
-2. Inspect GitHub Actions for the pushed commit and fix any genuine failures.
-3. Recheck the final branch head and repository tree.
-4. Update this file with final CI outcome and any remaining constraints.
+
+1. Inspect GitHub Actions for the pushed commit and fix any genuine failures.
+2. Recheck the final branch head and repository tree.
+3. Update this file with final CI outcome and any remaining constraints.

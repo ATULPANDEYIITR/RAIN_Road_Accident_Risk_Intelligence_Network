@@ -47,7 +47,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
-        uses: actions/checkout@2v4
+        uses: actions/checkout@v4
       - name: Build Docker image
         run: docker build --tag rain-road-risk:ci .
       - name: Validate Compose configuration
