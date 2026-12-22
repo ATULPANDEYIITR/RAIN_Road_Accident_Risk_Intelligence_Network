@@ -5,41 +5,59 @@
 - Repository: `ATULPANDEYIITR/RAIN_Road_Accident_Risk_Intelligence_Network`
 - Default branch: `main`
 - Original commit: `c7182f08a48464c953b12fb1658217fbadaa7ee4`
-- Original commit date: 2026-09-15
 - Authenticated GitHub account: `ATULPANDEYIITR`
-- Repository permissions: admin, maintain, push, pull.
+- Repository permissions reported: admin, maintain, push, pull.
 - Visibility: public; archived: false.
-- Safety backup: branch `backup-before-agent` created at the original `main` commit.
+- Safety backup: branch `backup-before-agent` points to the exact original commit.
 
 ## Baseline
 
 - `python main.py`: passed; printed the project initialization message.
-- `pytest -q`: 1 passed. The only test was a placeholder assertion and did not test application behavior.
-- Dependencies: none declared.
-- Existing app: placeholder only.
+- `pytest -q`: 1 passed, but the only test was a placeholder `assert True`.
+- Dependencies: none declared; no actual application implementation.
 - Existing CI/workflow runs: none.
 - Issues and pull requests: none.
-- Repository rulesets: none returned by the API.
-- Existing files reviewed: README, main.py, requirements.txt, .gitignore, tests/test_main.py, and the repository tree.
+- Repository rulesets: none returned. Direct branch-protection inspection was denied to the connected integration (HTTP 403), so no claim is made that protection is absent.
 
 ## Completed
 
 - [x] Confirm repository ownership and read/push permissions.
-- [x] Inspect initial repository metadata and commit history.
+- [x] Inspect repository metadata, file tree, original README, source, tests, and commit history.
 - [x] Preserve the original state on `backup-before-agent`.
 - [x] Run the baseline application and test suite.
-- [x] Define project scope and delivery milestones in PLAN.md.
+- [x] Add `PLAN.md` and this progress log.
+- [x] Implement typed domain models, input validation, and a deterministic explainable screening engine.
+- [x] Add FastAPI health, model metadata, single-assessment, and bounded batch endpoints.
+- [x] Add engine, API, validation, and CLI tests.
+- [x] Add Python packaging, runtime/development dependency constraints, CLI and server entry points.
+- [x] Add non-root Docker image configuration, hardened Docker Compose settings, environment example, and GitHub Actions workflow.
+- [x] Plete README, architecture, scoring methodology, contributing guidance, and changelog.
+
+## Verification completed locally
+
+- `PYTHONPATH=src pytest -q`: 27 passed.
+- `python -m compileall -q src main.py`: passed.
+- Editable package installation: passed using the available local dependencies and `--no-build-isolation`.
+- Wheel build: passed using `python -m pip wheel --no-build-isolation --no-deps`.
+- `python main.py` and `python -m rain_risk`: passed.
+- Uvicorn smoke test: `/health` returned HTTP 200; a sample road-risk assessment returned HTTP 200.
+- Ruff and Docker executables are not installed in the execution container. Lint, format, Docker image build, and Compose validation are configured in GitHub Actions and remain pending remote results.
+
+## Commits pushed to `main`
+
+1. `6c32d86e0bc983d75fc4488da323e8120a059fcf` — `docs: add delivery plan and baseline progress`
+2. `bfd1f438ef9a6f0261c0a885f43f63d6a860e4ea` — `feat: implement explainable road risk screening API`
+3. `d0174a0279929c61902071d057416f1ee728d8d2` — `build: add container and CI workflows`
 
 ## Constraints / blockers
 
-- The connected GitHub action set does not expose tag creation. The original commit is preserved on a backup branch instead; the specifically requested `backup-before-agent` tag is not yet created.
-- A direct `git clone` from the execution container failed because DNS/network access to github.com is unavailable. Repository content is being read and written through the authenticated GitHub connection; local verification uses a reconstructed working tree.
-- No production hosting provider, deployment credentials, or existing deployment configuration were present. No external hosting or cost-incurring resources will be created.
+- The available GitHub connector has no tag-creation operation. The `backup-before-agent` tag and a release tag therefore could not be created. The original commit is safely retained on a branch with the same name.
+- Direct `git clone` from the execution container failed because DNS/network access to `github.com` is unavailable. The local working directory was reconstructed from authenticated GitHub file reads. The new GitHub Actions workflow performs an independent remote checkout.
+- Ruff and Docker are unavailable locally. They are included in the remote CI workflow; do not interpret configuration as proof the checks passed.
+- No production hosting provider, deployment credentials, or existing deployment configuration were present. No external hosting or cost-incurring resources were created; there is no live deployment URL.
 
-## Next steps
-
-1. Implement the core risk engine and versioned FastAPI service.
-2. Add unit and API tests and verify edge cases.
-3. Add lint/test CI, Docker configuration, project metadata, and environment template.
-4. Complete README, architecture/scoring docs, changelog, and troubleshooting.
-5. Commit stable units, verify GitHub Actions, and perform a clean reconstructed-tree check.
+## Remaining work
+1. Commit the final documentation, plan, and progress update.
+2. Inspect GitHub Actions for the pushed commit and fix any genuine failures.
+3. Recheck the final branch head and repository tree.
+4. Update this file with final CI outcome and any remaining constraints.
