@@ -1,0 +1,92 @@
+"""FastAPI application exposing RAIN risk assessments."""
+
+import logging
+import os
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+
+from rain_risk import __version__
+from rain_risk.engine import DISCLAIMER, MODEL_VERSION, assess_segment
+from rain_risk.models import (
+    BatchAssessmentRequest,
+    BatchAssessmentResponse,
+    RiskAssessment,
+    RoadSegmentInput,
+)
+
+LOG_LEVEL = os.getenv("RAIN_LOG_LEVEL", "INFO").upper()
+logging.basicConfig(level=LOG_LEVEL if LOG_LEVEL in logging.getLevelNamesMapping() else "INFO")
+logger = logging.getLogger("rain_risk")
+
+app = FastAPI(
+    title="RAIN Road Accident Risk Intelligence Network",
+    summary="Explainable road-segment risk screening API",
+    description=(
+        "Returns a transparent, rule-based road-risk screening index. The score is not a "
+        "calibrated crash probability or a substitute for qualified local road-safety review."
+    ),
+    version=__version__,
+    docs_url="/docs",
+    redoc_url=None,
+)
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error_handler(
+    request: Request, exc: RequestValidationError
+) -> JSONResponse:
+    """Return actionable validation details without echoing raw request values."""
+    del request
+    details = [
+        {key: value for key, value in error.items() if key not in {"input", "ctx"}}
+        for error in exc.errors()
+    ]
+    return JSONResponse(status_code=422, content={"detail": details})
+
+
+@app.get("/", tags=["service"])
+def service_info() -> dict[str, str]:
+    return {
+        "service": "RAIN Road Accident Risk Intelligence Network",
+        "version": __version__,
+        "docs": "/docs",
+        "health": "/health",
+    }
+
+
+@app.get("/health", tags=["operations"])
+def health() -> dict[str, str]:
+    return {"status": "ok"}
+
+
+@app.get("/api/v1/model-info", tags=["risk"])
+def model_info() -> dict[str, str]:
+    return {
+        "model_name": "RAIN explainable screening heuristic",
+        "model_version": MODEL_VERSION,
+        "approach": "deterministic_rule_based",
+        "score_range": "0-100",
+        "score_semantics": "prioritisation index; not a crash probability",
+        "calibration_status": "not_calibrated",
+        "disclaimer": DISCLAIMER,
+    }
+
+
+@app.post("/api/v1/risk-assessments", response_model=RiskAssessment, tags=["risk"])
+def create_risk_assessment(segment: RoadSegmentInput) -> RiskAssessment:
+    result = assess_segment(segment)
+    logger.info("Completed RAIN assessment band=%s", result.risk_band)
+    return result
+
+
+@app.post(
+    "/api/v1/risk-assessments/batch",
+    response_model=BatchAssessmentResponse,
+    tags=["risk"],
+)
+def create_batch_assessment(request: BatchAssessmentRequest) -> BatchAssessmentResponse:
+    results = [assess_segment(segment) for segment in request.assessments]
+    logger.info("Completed RAIN batch assessment count=%s", len(results))
+    return BatchAssessmentResponse(count=len(results), results=results)

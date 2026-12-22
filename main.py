@@ -1,9 +1,6 @@
-"""
-RAIN_Road_Accident_Risk_Intelligence_Network
-"""
+"""Backward-compatible entry point for the RAIN demonstration."""
 
-def main():
-    print("Project initialized successfully.")
+from rain_risk.cli import main
 
 
 if __name__ == "__main__":
