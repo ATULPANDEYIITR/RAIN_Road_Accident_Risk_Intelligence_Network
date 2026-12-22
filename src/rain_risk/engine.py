@@ -94,7 +94,8 @@ def _recommendations(segment: RoadSegmentInput, score: int) -> list[str]:
         )
     if segment.visibility_m < 300:
         actions.append(
-            "Inspect sight distance and consider temporary visibility controls and clearer warnings."
+            "Inspect sight distance and consider temporary visibility controls "
+            "and clearer warnings."
         )
     if segment.rainfall_mm_per_hour > 20 or segment.road_surface in {
         RoadSurface.WET,
@@ -205,8 +206,8 @@ def assess_segment(segment: RoadSegmentInput) -> RiskAssessment:
         "crash_history",
         crash_points,
         (
-            f"{segment.reported_crashes_last_12_months} reported crashes in the previous 12 months; "
-            "contribution is capped at 15."
+            f"{segment.reported_crashes_last_12_months} reported crashes in the previous "
+            "12 months; contribution is capped at 15."
         ),
     )
 

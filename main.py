@@ -1,7 +1,7 @@
 """Backward-compatible entry point for the RAIN demonstration."""
 
-from rain_risk.cli import main
+import runpy
 
 
 if __name__ == "__main__":
-    main()
+    runpy.run_module("rain_risk", run_name="__main__")
