@@ -3,7 +3,7 @@ services:
     build: .
     image: rain-road-risk:local
     ports:
-      - "${RAIN_PORT:-8000}:8000"
+      - "127.0.0.1:${RAIN_PORT:-8000}:8000"
     environment:
       RAIN_HOST: 0.0.0.0
       RAIN_PORT: 8000

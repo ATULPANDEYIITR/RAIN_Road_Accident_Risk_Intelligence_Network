@@ -59,7 +59,7 @@ The default address is `http://127.0.0.1:8000`. Open `http://127.0.0.1:8000/docs
 Configuration is read from environment variables:
 
 | Variable | Default | Purpose |
-|---|---:|---|
+|---|---|---|
 | `RAIN_HOST` | `127.0.0.1` | Interface used by the local ASGI server. Use `0.0.0.0` inside a container. |
 | `RAIN_PORT` | `8000` | TCP port, from 1 through 65535. |
 | `RAIN_LOG_LEVEL` | `INFO` | Uvicorn and application logging level. |
@@ -125,7 +125,7 @@ The response includes `risk_score`, `risk_band`, `model_version`, `score_compone
 | `GET` | `/health` | Liveness check |
 | `GET` | `/api/v1/model-info` | Heuristic version, score semantics, and calibration status |
 | `POST` | `/api/v1/risk-assessments` | Assess one road segment |
-| `POST` | `/api/v1/risk-assessments/batch` | Assess 1–100 segments |
+| `POST` | `/api/v1/risk-assessments/batch` | Assess 1–100 road segments |
 | `GET` | `/docs` | Interactive OpenAPI documentation |
 
 ## Input fields and defaults
@@ -148,17 +148,17 @@ Only `speed_limit_kmh` and `observed_speed_kmh` are required. The remaining obse
 | `time_of_day` | `day` | `day`, `dawn_dusk`, `night` |
 | `vulnerable_road_users_present` | `false` | Boolean |
 
-Unknown fields, invalid enum values, invalid ranges, blank segment identifiers, control characters, and non-finite numeric values are rejected. Validation errors return HTTP 422 without echoing request values.
+Unknown fields, invalid enum values, out-of-range values, blank segment identifiers, control characters, and non-finite numeric values are rejected. Validation responses do not echo submitted input values.
 
 ## Risk bands and methodology
 
-The score is the sum of a fixed baseline and transparent factor contributions, capped at 100. Risk bands are Low (0–24), Moderate (25–44), High (45–64), and Critical (65–100). The exact contributions and threshold rules are documented in [docs/scoring-methodology.md](docs/scoring-methodology.md).
+The index uses a fixed baseline and documented factor contributions. The score bands are Low (0–24), Moderate (25–44), High (45–64), and Critical (65–100). The full contribution rules, defaults, and validation requirements are documented in [docs/scoring-methodology.md](docs/scoring-methodology.md).
 
-These weights are initial engineering assumptions. They have not been fitted to local crash records, exposure-adjusted, independently validated, or calibrated. Before operational use, a road authority or qualified safety team must select representative data, test for geographic and temporal drift, validate subgroup impacts, calibrate thresholds, and approve the intended use.
+These weights are initial engineering assumptions. They have not been fitted to local crash records, adjusted for exposure, independently validated, or calibrated. Before operational use, a road authority must validate data quality, geography/time performance, subgroup impacts, score thresholds, and the intended use.
 
 ## Architecture
 
-See [docs/architecture.md](docs/architecture.md) for the request flow, package layout, runtime boundaries, and extension points.
+See [docs/architecture.md](docs/architecture.md) for the request flow, source layout, runtime boundaries, and future model-validation requirements.
 
 ## Tests and quality checks
 
@@ -176,7 +176,7 @@ Run the example assessment without starting the API:
 rain-demo
 ```
 
-or:
+Or:
 
 ```bash
 python -m rain_risk
@@ -198,7 +198,7 @@ PowerShell equivalent for the copy step:
 Copy-Item .env.example .env
 ```
 
-The service is exposed on port 8000 by default. Set `RAIN_PORT` in `.env` to change the host port. The container runs as a non-root user, drops Linux capabilities, uses a read-only root filesystem with a temporary `/tmp`, and includes a health check.
+By default, Compose publishes the service only on host loopback at `127.0.0.1:8000`, so it is not directly reachable from other machines. Set `RAIN_PORT` in `.env` to change the host port. The container runs as a non-root user, drops Linux capabilities, uses a read-only root filesystem with a temporary `/tmp`, and includes a health check.
 
 Stop it with:
 
