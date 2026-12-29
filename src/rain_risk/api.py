@@ -49,7 +49,6 @@ def dashboard() -> FileResponse:
     return FileResponse(STATIC_DIRECTORY / "index.html")
 
 
-
 @app.exception_handler(RequestValidationError)
 async def validation_error_handler(request: Request, exc: RequestValidationError) -> JSONResponse:
     """Return actionable validation details without echoing raw request values."""
