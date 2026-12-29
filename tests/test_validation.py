@@ -82,3 +82,17 @@ def test_server_rejects_invalid_port(monkeypatch) -> None:
     monkeypatch.setenv("RAIN_PORT", "70000")
     with pytest.raises(SystemExit, match="RAIN_PORT must be an integer"):
         server.main()
+
+
+def test_validation_error_does_not_echo_unknown_field_value() -> None:
+    response = client.post(
+        "/api/v1/risk-assessments",
+        json={
+            "speed_limit_kmh": 50,
+            "observed_speed_kmh": 45,
+            "unreviewed_field": "PRIVATE-VEHICLE-IDENTIFIER-987",
+        },
+    )
+
+    assert response.status_code == 422
+    assert "PRIVATE-VEHICLE-IDENTIFIER-987" not in response.text

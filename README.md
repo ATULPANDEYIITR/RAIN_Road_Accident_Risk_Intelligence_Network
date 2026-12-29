@@ -10,10 +10,12 @@ The current engine is a **deterministic heuristic**, not a trained or calibrated
 - Per-factor points and descriptions so assessments can be reviewed.
 - Explicit reporting of defaults used when optional observations are omitted.
 - Single-road and bounded batch assessment endpoints.
+- Portfolio summary analytics: score statistics, risk-band distribution, high/critical share, factor totals, and observation completeness.
+- Request correlation IDs, request-duration logging, conservative security response headers, and separate liveness/readiness probes.
 - Input range, enum, unknown-field, and non-finite-number validation.
-- Health and model-metadata endpoints.
 - Stateless operation: assessment inputs and results are not saved by the service.
-- Python package, command-line example, Docker image, Compose configuration, and GitHub Actions CI.
+- Responsive dashboard at `/app` with road assessment, portfolio CSV import/export, live risk visuals, session activity, and system-health checks.
+- Python package, command-line example, Docker image, Compose configuration, and GitHub Actions CI with coverage and dependency auditing.
 
 ## Requirements
 
@@ -54,7 +56,9 @@ After installation, start the service:
 rain-serve
 ```
 
-The default address is `http://127.0.0.1:8000`. Open `http://127.0.0.1:8000/docs` for the interactive API schema.
+The default address is `http://127.0.0.1:8000`. Open `http://127.0.0.1:8000/app` for the RAIN dashboard or `http://127.0.0.1:8000/docs` for the interactive API schema.
+
+The dashboard is served by the same FastAPI application at `/app`; its CSS, JavaScript and icon are served from `/static`. It requires no separate Node.js build, database, charting CDN, or frontend service. See [docs/dashboard-guide.md](docs/dashboard-guide.md) for the interaction guide.
 
 Configuration is read from environment variables:
 
@@ -77,17 +81,14 @@ rain-serve
 
 ## API usage
 
-### Health
+### Health and readiness
 
 ```bash
-curl http://127.0.0.1:8000/health
+curl http://127.0.0.1:8000/health/live
+curl http://127.0.0.1:8000/health/ready
 ```
 
-Expected response:
-
-```json
-{"status":"ok"}
-```
+The original `/health` route remains available as a backwards-compatible liveness alias. Readiness reports that the stateless scoring engine is loaded; it does not probe any external dependency because none is required.
 
 ### Assess one road segment
 
@@ -117,16 +118,29 @@ The response includes `risk_score`, `risk_band`, `model_version`, `score_compone
 
 `POST /api/v1/risk-assessments/batch` accepts an object with an `assessments` array containing 1–100 road-segment inputs. Each item uses the same schema as the single-assessment endpoint. Larger batches are rejected with HTTP 422 and should be split by the caller.
 
-### Other endpoints
+### Summarise a road portfolio
+
+`POST /api/v1/risk-assessments/summary` accepts the same bounded request schema as the batch endpoint. It returns minimum, median, mean and maximum scores; counts for every risk band; the number and percentage of High/Critical assessments; aggregated factor contributions; and per-field default counts.
+
+The completeness metric measures whether optional fields were supplied, not whether their values are accurate or independently verified. The endpoint reuses the existing scoring engine and does not modify any individual score. See [docs/analytics.md](docs/analytics.md) for field definitions and an example.
+
+### Endpoint reference
 
 | Method | Path | Purpose |
 |---|---|---|
 | `GET` | `/` | Service name, version, and discovery paths |
-| `GET` | `/health` | Liveness check |
+| `GET` | `/health` | Backwards-compatible liveness check |
+| `GET` | `/health/live` | Liveness probe |
+| `GET` | `/health/ready` | Scoring-engine readiness probe |
 | `GET` | `/api/v1/model-info` | Heuristic version, score semantics, and calibration status |
 | `POST` | `/api/v1/risk-assessments` | Assess one road segment |
 | `POST` | `/api/v1/risk-assessments/batch` | Assess 1–100 road segments |
+| `POST` | `/api/v1/risk-assessments/summary` | Aggregate risk and observation-quality metrics |
+| `GET` | `/app` | Responsive interactive RAIN dashboard |
+| `GET` | `/static/*` | Dashboard styles, JavaScript and icon assets |
 | `GET` | `/docs` | Interactive OpenAPI documentation |
+
+Successfully handled responses include an `X-Request-ID` header. A valid client-supplied ID is propagated; missing or invalid IDs are replaced with a generated UUID.
 
 ## Input fields and defaults
 
@@ -156,18 +170,25 @@ The index uses a fixed baseline and documented factor contributions. The score b
 
 These weights are initial engineering assumptions. They have not been fitted to local crash records, adjusted for exposure, independently validated, or calibrated. Before operational use, a road authority must validate data quality, geography/time performance, subgroup impacts, score thresholds, and the intended use.
 
-## Architecture
+## Architecture and governance
 
-See [docs/architecture.md](docs/architecture.md) for the request flow, source layout, runtime boundaries, and future model-validation requirements.
+- [Architecture](docs/architecture.md) describes request flow, modules, and system boundaries.
+- [Analytics](docs/analytics.md) explains portfolio metrics and completeness semantics.
+- [Operations](docs/operations.md) covers probes, request tracing, logs, headers, and deployment boundaries.
+- [Model governance](docs/model-governance.md) defines change control and validation requirements.
+- [Dashboard guide](docs/dashboard-guide.md) explains UI workflows, CSV format, filtering, exports and browser-session behaviour.
 
 ## Tests and quality checks
 
+Install the development extra, then run:
+
 ```bash
-pytest
+pytest --cov=rain_risk --cov-report=term-missing --cov-fail-under=80
 ruff check .
 ruff format --check .
 python -m compileall -q src main.py
 python -m build --wheel
+pip-audit
 ```
 
 Run the example assessment without starting the API:
@@ -206,22 +227,23 @@ Stop it with:
 docker compose down
 ```
 
-No cloud hosting provider or paid infrastructure is configured by this repository. Do not expose the API to the public internet without adding authentication, TLS termination, rate limiting, monitoring, and an operational data-retention policy.
+No cloud hosting provider or paid infrastructure is configured by this repository. Do not expose the API to the public internet without authentication, TLS termination, rate limiting, monitoring, and an operational data-retention policy. See [docs/operations.md](docs/operations.md) before deployment.
 
 ## Security and privacy
 
 - Do not place personal, vehicle-registration, or other directly identifying information in `segment_id`.
 - The application does not persist request bodies or assessment results.
-- Logs contain completion status and risk band, not assessment payloads.
+- Logs contain request ID, HTTP method, route template, status, duration, and assessment completion metadata; request bodies and query strings are not logged.
+- Responses include `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and `Cache-Control: no-store`.
 - No secrets or credentials are required for local operation.
-- Deploy behind an authenticated gateway before handling restricted operational data.
+- These headers do not replace authentication, authorisation, TLS, rate limiting, or a reverse proxy. Deploy behind an authenticated gateway before handling restricted operational data.
 
 ## Troubleshooting
 
 - **`rain-serve` is not found:** activate the virtual environment and reinstall with `python -m pip install -r requirements-dev.txt`.
 - **Port 8000 is already in use:** set `RAIN_PORT` to an unused port before starting the service.
 - **HTTP 422:** check field names, enum values, numeric ranges, and the batch limit. The detailed response identifies the invalid field.
-- **Docker health check fails:** inspect `docker compose logs rain-api`, confirm the container is running, and verify that `/health` responds inside the container.
+- **Docker health check fails:** inspect `docker compose logs rain-api`, confirm that the container is running, and verify that `/health/ready` responds inside the container.
 - **Wheel build fails in an offline environment:** install the build-system requirements from an approved package mirror or use the repository's CI environment; do not remove dependency constraints to bypass the failure.
 
 ## Project governance

@@ -18,7 +18,9 @@ dependencies = [
 dev = [
   "build>=1.2,<2.0",
   "httpx>=0.27,<1.0",
+  "pip-audit>=2.7,<3.0",
   "pytest>=8.0,<10.0",
+  "pytest-cov>=6.0,<8.0",
   "ruff>=0.9,<1.0",
 ]
 
@@ -46,3 +48,5 @@ select = ["E", "F", "I", "B", "UP"]
 [tool.ruff.format]
 quote-style = "double"
 
+[tool.setuptools.package-data]
+rain_risk = ["static/*.html", "static/*.css", "static/*.js", "static/*.svg"]

@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09141d">
+  <meta name="description" content="RAIN road accident risk intelligence dashboard. Explainable road-segment screening and portfolio analytics.">
+  <title>RAIN | Road Intelligence</title>
+  <link rel="icon" type="image/svg+xml" href="/static/mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-a" aria-hidden="true"></div>
+  <div class="ambient ambient-b" aria-hidden="true"></div>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/app" aria-label="RAIN dashboard home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" role="img"><path d="M10 38V10h15.5c7.2 0 11.5 3.8 11.5 10 0 4.7-2.5 7.9-7 9.2L39 38H27.5l-8.3-8.1H20V38H10Zm10-16h5.2c2.1 0 3.4-.8 3.4-2.1s-1.3-2.1-3.4-2.1H20V22Z"/><path class="brand-cut" d="M6 41 41 6"/></svg>
+        </span>
+        <span class="brand-copy"><strong>RAIN<span>.</span></strong><small>ROAD INTELLIGENCE</small></span>
+      </a>
+
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="primary-nav" aria-label="Main navigation">
+        <button class="nav-item active" data-page="overview" aria-current="page">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="8" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="11" width="7" height="10" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Overview</span><kbd>01</kbd>
+        </button>
+        <button class="nav-item" data-page="assessment">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7v5c0 5.1 3.4 8.1 8 9 4.6-.9 8-3.9 8-9V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span>Assess a road</span><kbd>02</kbd>
+        </button>
+        <button class="nav-item" data-page="portfolio">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/></svg>
+          <span>Portfolio lab</span><kbd>03</kbd>
+        </button>
+        <button class="nav-item" data-page="operations">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.8 1.8-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5v.1h-2.6v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1-1.8-1.8.1-.1A1.7 1.7 0 0 0 8 15a1.7 1.7 0 0 0-1.5-1H6.4v-2.6h.1A1.7 1.7 0 0 0 8 10a1.7 1.7 0 0 0-.3-1.9l-.1-.1 1.8-1.8.1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V5h2.6v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 1.8 1.8-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.1v2.6h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+          <span>System health</span><kbd>04</kbd>
+        </button>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-note">
+        <span class="note-orbit" aria-hidden="true"><i></i><i></i><i></i></span>
+        <strong>Explainable by design.</strong>
+        <p>Every score comes with its contributing factors, assumptions and review prompts.</p>
+        <a href="/docs" target="_blank" rel="noreferrer">Explore API docs <span>↗</span></a>
+      </div>
+      <div class="sidebar-footer">
+        <span class="live-dot"></span><span>HEURISTIC ENGINE</span><span class="version-tag" id="sidebar-version">v—</span>
+      </div>
+    </aside>
+
+    <main class="main-shell">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu" id="mobile-menu" aria-label="Open navigation" aria-expanded="false">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          </button>
+          <div class="crumb"><span>RAIN WORKSPACE</span><b>/</b><strong id="breadcrumb-current">Overview</strong></div>
+        </div>
+        <div class="topbar-right">
+          <div class="clock" id="local-clock">--:--</div>
+          <div class="api-status" id="api-status"><span class="status-light"></span><span>Checking API</span></div>
+          <button class="icon-button" id="refresh-all" aria-label="Refresh API status" title="Refresh API status">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.5-3"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="content-wrap">
+        <section class="page active" id="page-overview" data-title="Overview">
+          <div class="hero-panel">
+            <div class="hero-grid" aria-hidden="true"></div>
+            <div class="hero-copy">
+              <div class="eyebrow"><span class="eyebrow-line"></span> ROAD SAFETY INTELLIGENCE <span class="eyebrow-date" id="today-label">LIVE WORKSPACE</span></div>
+              <h1>See the road.<br><em>Understand the risk.</em></h1>
+              <p>Turn road conditions into transparent, actionable screening insights. Explore a segment or understand risk across an entire portfolio.</p>
+              <div class="hero-actions">
+                <button class="button button-primary" data-go="assessment">Start an assessment <span>↗</span></button>
+                <button class="button button-quiet" data-go="portfolio">Explore portfolio lab <span>→</span></button>
+              </div>
+            </div>
+            <div class="hero-visual" aria-hidden="true">
+              <div class="radar-ring ring-one"></div><div class="radar-ring ring-two"></div><div class="radar-ring ring-three"></div>
+              <div class="radar-cross"></div>
+              <div class="radar-road"><i></i><i></i><i></i><i></i><i></i></div>
+              <div class="radar-pulse"></div>
+              <div class="radar-label label-top">SEGMENT MONITOR <b>ACTIVE</b></div>
+              <div class="radar-label label-bottom">RISK SIGNAL <b>EXPLAINABLE</b></div>
+            </div>
+            <div class="hero-index"><span>ENGINE</span><strong id="hero-model-version">HEURISTIC / —</strong></div>
+          </div>
+
+          <div class="section-heading">
+            <div><span class="section-kicker">YOUR SESSION</span><h2>Intelligence at a glance</h2></div>
+            <div class="session-controls"><span class="session-note"><span class="live-dot"></span> Live session metrics</span><button class="text-button" id="clear-session" type="button">Clear session ×</button></div>
+          </div>
+          <div class="metric-grid">
+            <article class="metric-card metric-cyan">
+              <div class="metric-top"><span>ASSESSED SEGMENTS</span><span class="metric-icon">↗</span></div>
+              <div class="metric-value" id="metric-assessed">0</div>
+              <div class="metric-foot">In this browser session</div>
+              <div class="metric-spark spark-cyan" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </article>
+            <article class="metric-card metric-lime">
+              <div class="metric-top"><span>AVERAGE INDEX</span><span class="metric-icon">∿</span></div>
+              <div class="metric-value" id="metric-average">—<small>/ 100</small></div>
+              <div class="metric-foot">Mean screening score</div>
+              <div class="metric-spark spark-lime" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </article>
+            <article class="metric-card metric-orange">
+              <div class="metric-top"><span>HIGH / CRITICAL</span><span class="metric-icon">!</span></div>
+              <div class="metric-value" id="metric-elevated">0</div>
+              <div class="metric-foot">Require closer review</div>
+              <div class="metric-spark spark-orange" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </article>
+            <article class="metric-card metric-purple">
+              <div class="metric-top"><span>DATA COMPLETENESS</span><span class="metric-icon">◌</span></div>
+              <div class="metric-value" id="metric-completeness">—<small>%</small></div>
+              <div class="metric-foot">Optional observations supplied</div>
+              <div class="metric-spark spark-purple" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </article>
+          </div>
+
+          <div class="overview-grid">
+            <article class="panel distribution-panel">
+              <div class="panel-heading"><div><span class="section-kicker">RISK LANDSCAPE</span><h3>Session distribution</h3></div><span class="panel-chip">0–100 INDEX</span></div>
+              <div class="distribution-content">
+                <div class="donut-wrap">
+                  <div class="donut-chart" id="overview-donut"><div class="donut-center"><strong id="donut-total">0</strong><span>SEGMENTS</span></div></div>
+                </div>
+                <div class="legend-list" id="overview-legend">
+                  <div class="legend-empty">Assess a segment to build your risk landscape.</div>
+                </div>
+              </div>
+              <div class="chart-caption">Distribution of individual assessments created in this session.</div>
+            </article>
+            <article class="panel activity-panel">
+              <div class="panel-heading"><div><span class="section-kicker">RECENT SIGNALS</span><h3>Latest assessments</h3></div><button class="text-button" data-go="assessment">New assessment ↗</button></div>
+              <div class="activity-list" id="recent-list"><div class="empty-state compact"><span class="empty-icon">⌁</span><strong>No signals yet</strong><p>Your assessments will appear here.</p></div></div>
+            </article>
+          </div>
+          <div class="disclaimer-strip"><span class="disclaimer-mark">i</span><p><strong>Decision support, not prediction.</strong> RAIN uses an uncalibrated deterministic screening heuristic. Its index is not a crash probability or a substitute for qualified local road-safety review.</p><a href="/docs" target="_blank" rel="noreferrer">Read methodology ↗</a></div>
+        </section>
+
+        <section class="page" id="page-assessment" data-title="Assess a road" hidden>
+          <div class="page-intro">
+            <div><span class="section-kicker">SEGMENT INTELLIGENCE / 01</span><h1>Assess a <em>road segment.</em></h1><p>Describe observed conditions. RAIN returns a transparent index with the factors and assumptions behind it.</p></div>
+            <div class="intro-badge"><span class="live-dot"></span> HEURISTIC ENGINE <b id="assessment-model-version">—</b></div>
+          </div>
+          <div class="assessment-layout">
+            <form class="panel assessment-form" id="assessment-form" novalidate>
+              <div class="form-section-title"><span class="step-number">01</span><div><strong>Segment identity</strong><small>Optional reference for your own session</small></div></div>
+              <label class="field-label" for="segment_id">Segment name or reference <span>OPTIONAL</span></label>
+              <input class="field-control" id="segment_id" name="segment_id" maxlength="80" placeholder="e.g. NH-44 / Sector 12 East">
+              <div class="form-divider"></div>
+              <div class="form-section-title"><span class="step-number">02</span><div><strong>Speed and exposure</strong><small>Required speed values and observed traffic context</small></div></div>
+              <div class="field-grid two">
+                <label class="field-label" for="speed_limit_kmh">Posted speed limit <span>REQUIRED</span><div class="input-with-unit"><input class="field-control" id="speed_limit_kmh" type="number" min="1" max="160" step="1" value="50" required><b>km/h</b></div></label>
+                <label class="field-label" for="observed_speed_kmh">Observed speed <span>REQUIRED</span><div class="input-with-unit"><input class="field-control" id="observed_speed_kmh" type="number" min="0" max="250" step="0.1" value="50" required><b>km/h</b></div></label>
+                <label class="field-label" for="traffic_volume_vph">Traffic volume <span>OPTIONAL</span><div class="input-with-unit"><input class="field-control" id="traffic_volume_vph" type="number" min="0" max="20000" step="1" placeholder="Engine default"><b>veh/h</b></div></label>
+                <label class="field-label" for="junction_density_per_km">Junction density <span>OPTIONAL</span><div class="input-with-unit"><input class="field-control" id="junction_density_per_km" type="number" min="0" max="100" step="0.1" placeholder="Engine default"><b>/ km</b></div></label>
+              </div>
+              <div class="form-divider"></div>
+              <div class="form-section-title"><span class="step-number">03</span><div><strong>Environment and road context</strong><small>Leave a field at engine default when it has not been observed</small></div></div>
+              <div class="field-grid two">
+                <label class="field-label" for="visibility_m">Visibility <span>OPTIONAL</span><div class="input-with-unit"><input class="field-control" id="visibility_m" type="number" min="0" max="20000" step="1" placeholder="Engine default"><b>metres</b></div></label>
+                <label class="field-label" for="rainfall_mm_per_hour">Rainfall <span>OPTIONAL</span><div class="input-with-unit"><input class="field-control" id="rainfall_mm_per_hour" type="number" min="0" max="300" step="0.1" placeholder="Engine default"><b>mm/h</b></div></label>
+                <label class="field-label" for="road_surface">Road surface <span>OPTIONAL</span><select class="field-control" id="road_surface"><option value="">Use engine default</option><option value="dry">Dry</option><option value="wet">Wet</option><option value="standing_water">Standing water</option><option value="snow_ice">Snow / ice</option><option value="loose_gravel">Loose gravel</option></select></label>
+                <label class="field-label" for="lighting">Lighting <span>OPTIONAL</span><select class="field-control" id="lighting"><option value="">Use engine default</option><option value="daylight">Daylight</option><option value="street_lit">Street-lit</option><option value="poorly_lit">Poorly lit</option><option value="unlit">Unlit</option></select></label>
+                <label class="field-label" for="road_type">Road type <span>OPTIONAL</span><select class="field-control" id="road_type"><option value="">Use engine default</option><option value="motorway">Motorway</option><option value="arterial">Arterial</option><option value="collector">Collector</option><option value="local">Local</option><option value="rural">Rural</option></select></label>
+                <label class="field-label" for="time_of_day">Time of day <span>OPTIONAL</span><select class="field-control" id="time_of_day"><option value="">Use engine default</option><option value="day">Day</option><option value="dawn_dusk">Dawn / dusk</option><option value="night">Night</option></select></label>
+                <label class="field-label" for="reported_crashes_last_12_months">Reported crashes (12 months) <span>OPTIONAL</span><input class="field-control" id="reported_crashes_last_12_months" type="number" min="0" max="1000" step="1" placeholder="Engine default"></label>
+                <label class="field-label" for="vulnerable_road_users_present">Vulnerable road users <span>OPTIONAL</span><select class="field-control" id="vulnerable_road_users_present"><option value="">Not observed / engine default</option><option value="true">Present</option><option value="false">Not present</option></select></label>
+              </div>
+              <div class="form-footer"><span class="form-hint"><span class="required-dot"></span> Two required fields · Other values may use engine defaults</span><div><button type="reset" class="button button-quiet">Clear form</button><button type="submit" class="button button-primary" id="assess-submit">Calculate risk index <span>↗</span></button></div></div>
+            </form>
+
+            <aside class="result-column">
+              <article class="panel result-panel" id="assessment-result" aria-live="polite">
+                <div class="result-overline"><span class="section-kicker">ASSESSMENT OUTPUT</span><span class="result-status" id="result-status">AWAITING INPUT</span></div>
+                <div class="result-empty" id="result-empty"><div class="empty-orbit"><span></span><i></i></div><strong>Insight starts with observation.</strong><p>Submit the segment conditions to reveal its screening index, contributing factors and recommended review actions.</p><div class="result-empty-line"></div><small>NO ASSESSMENT IN THIS VIEW</small></div>
+                <div class="result-populated" id="result-populated" hidden>
+                  <div class="score-gauge" id="score-gauge"><div class="score-gauge-center"><strong id="result-score">—</strong><span>RISK INDEX</span></div></div>
+                  <div class="result-band" id="result-band">—</div>
+                  <div class="result-segment" id="result-segment">Unlabelled segment</div>
+                  <div class="score-scale"><span>0 LOW</span><span>100 CRITICAL</span></div>
+                  <div class="result-divider"></div>
+                  <div class="result-block-heading"><strong>What shaped this score</strong><span>POINTS</span></div>
+                  <div class="factor-list" id="factor-list"></div>
+                  <div class="result-divider"></div>
+                  <div class="result-block-heading"><strong>Review prompts</strong><span id="recommendation-count">0 ACTIONS</span></div>
+                  <ul class="recommendation-list" id="recommendation-list"></ul>
+                  <div class="assumption-box" id="assumption-box"></div>
+                  <button class="button button-outline button-full" id="export-assessment">Export assessment JSON <span>↓</span></button>
+                  <p class="result-disclaimer">Screening index only. Not a crash probability or engineering directive.</p>
+                </div>
+              </article>
+              <div class="trace-card"><span class="trace-symbol">⌁</span><div><strong>Explainable output</strong><p>Every positive factor contribution and every applied default is returned by the API.</p></div></div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="page" id="page-portfolio" data-title="Portfolio lab" hidden>
+          <div class="page-intro">
+            <div><span class="section-kicker">PORTFOLIO INTELLIGENCE / 02</span><h1>Zoom out. <em>See the network.</em></h1><p>Import up to 100 segment observations to explore portfolio distribution, contributing factors and input completeness.</p></div>
+            <div class="intro-badge"><span class="live-dot"></span> BATCH ANALYTICS <b>MAX 100</b></div>
+          </div>
+          <div class="portfolio-import-grid">
+            <article class="panel import-panel">
+              <div class="panel-heading"><div><span class="section-kicker">DATA INGESTION</span><h3>Bring your road observations</h3></div><span class="panel-chip">CSV / 100 ROWS</span></div>
+              <div class="drop-zone" id="drop-zone">
+                <input type="file" id="csv-file" accept=".csv,text/csv" hidden>
+                <div class="upload-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></div>
+                <strong>Drop a CSV file here</strong><span>or choose a file from your device</span>
+                <button type="button" class="button button-outline" id="choose-file">Choose CSV file</button>
+                <small id="file-name">No file selected</small>
+              </div>
+              <div class="or-divider"><span>OR PASTE CSV</span></div>
+              <label class="field-label" for="csv-input">CSV content <span>HEADER ROW REQUIRED</span></label>
+              <textarea class="field-control csv-textarea" id="csv-input" spellcheck="false" placeholder="segment_id,speed_limit_kmh,observed_speed_kmh,traffic_volume_vph&#10;NH-01,50,64,2400&#10;NH-02,60,55,1800"></textarea>
+              <div class="import-actions"><button class="text-button" id="download-template">↓ Download CSV template</button><button class="button button-primary" id="run-portfolio">Analyse portfolio <span>↗</span></button></div>
+              <p class="field-note">Data is sent to the RAIN API for in-memory assessment. This dashboard does not save uploaded CSVs or portfolio records.</p>
+            </article>
+            <article class="panel import-guide">
+              <span class="section-kicker">DATA CONTRACT</span><h3>Make each observation count.</h3>
+              <p>Two speed columns are required. Optional columns can be omitted; RAIN will report when its documented defaults are applied.</p>
+              <div class="guide-row"><span class="guide-number">01</span><div><strong>Required columns</strong><small><code>speed_limit_kmh</code><br><code>observed_speed_kmh</code></small></div></div>
+              <div class="guide-row"><span class="guide-number">02</span><div><strong>Recommended context</strong><small><code>segment_id</code>, <code>traffic_volume_vph</code>, <code>visibility_m</code>, <code>road_surface</code>, <code>lighting</code></small></div></div>
+              <div class="guide-row"><span class="guide-number">03</span><div><strong>Bounded workload</strong><small>1–100 segment rows per request. Split larger files before import.</small></div></div>
+              <div class="guide-note"><span>i</span> Completeness measures field presence, not observation accuracy or validation quality.</div>
+            </article>
+          </div>
+          <div class="portfolio-results" id="portfolio-results" hidden>
+            <div class="section-heading"><div><span class="section-kicker">PORTFOLIO READOUT</span><h2>Network risk profile</h2></div><button class="button button-outline" id="export-portfolio">Export results JSON ↓</button></div>
+            <div class="portfolio-kpis" id="portfolio-kpis"></div>
+            <div class="overview-grid">
+              <article class="panel distribution-panel"><div class="panel-heading"><div><span class="section-kicker">RISK LANDSCAPE</span><h3>Band distribution</h3></div></div><div class="portfolio-band-bars" id="portfolio-band-bars"></div></article>
+              <article class="panel distribution-panel"><div class="panel-heading"><div><span class="section-kicker">CONTRIBUTION ANALYSIS</span><h3>Factors by total points</h3></div></div><div class="factor-bars" id="portfolio-factor-bars"></div></article>
+            </div>
+            <article class="panel portfolio-table-panel"><div class="panel-heading table-heading"><div><span class="section-kicker">SEGMENT REGISTER</span><h3>Assessment results</h3></div><div class="table-controls"><input class="field-control table-search" id="portfolio-search" type="search" placeholder="Find a segment…" aria-label="Search portfolio segments"><select class="field-control table-select" id="portfolio-filter" aria-label="Filter by risk band"><option value="all">All bands</option><option value="low">Low</option><option value="moderate">Moderate</option><option value="high">High</option><option value="critical">Critical</option></select><select class="field-control table-select" id="portfolio-sort" aria-label="Sort portfolio results"><option value="score-desc">Highest score</option><option value="score-asc">Lowest score</option><option value="name-asc">Segment A–Z</option></select><span class="panel-chip" id="portfolio-count-chip">0 SEGMENTS</span></div></div><div class="table-scroll"><table class="data-table"><thead><tr><th>SEGMENT</th><th>INDEX</th><th>RISK BAND</th><th>MODEL</th></tr></thead><tbody id="portfolio-table-body"></tbody></table></div></article>
+          </div>
+        </section>
+
+        <section class="page" id="page-operations" data-title="System health" hidden>
+          <div class="page-intro">
+            <div><span class="section-kicker">PLATFORM CONTROL / 03</span><h1>System <em>observability.</em></h1><p>Check service readiness, engine metadata and the live API surface from one place.</p></div>
+            <button class="button button-outline" id="refresh-operations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 6l2 6M4 12l2 6a7 7 0 0 0 12.5-3"/></svg> Refresh checks</button>
+          </div>
+          <div class="ops-summary" id="ops-summary"><div class="ops-summary-icon">⌁</div><div><strong>Checking service health</strong><p>Contacting the RAIN API endpoints.</p></div><span class="pulse-loader"></span></div>
+          <div class="ops-grid" id="ops-checks">
+            <article class="panel ops-card"><span class="section-kicker">LIVENESS</span><div class="ops-card-title"><strong>Process health</strong><span class="ops-badge pending">PENDING</span></div><p>Confirms the HTTP application responds to requests.</p><code>/health/live</code></article>
+            <article class="panel ops-card"><span class="section-kicker">READINESS</span><div class="ops-card-title"><strong>Scoring engine</strong><span class="ops-badge pending">PENDING</span></div><p>Confirms the in-process deterministic engine is available.</p><code>/health/ready</code></article>
+            <article class="panel ops-card"><span class="section-kicker">MODEL METADATA</span><div class="ops-card-title"><strong>Model contract</strong><span class="ops-badge pending">PENDING</span></div><p>Reads model version, approach and calibration status.</p><code>/api/v1/model-info</code></article>
+          </div>
+          <article class="panel model-details"><div class="panel-heading"><div><span class="section-kicker">MODEL TRANSPARENCY</span><h3>Scoring engine metadata</h3></div><span class="panel-chip">LIVE API RESPONSE</span></div><div class="metadata-grid" id="model-metadata"><div><small>MODEL VERSION</small><strong>—</strong></div><div><small>APPROACH</small><strong>—</strong></div><div><small>SCORE RANGE</small><strong>—</strong></div><div><small>CALIBRATION</small><strong>—</strong></div></div><p class="metadata-disclaimer" id="model-disclaimer">The model metadata will appear when the API responds.</p></article>
+          <div class="disclaimer-strip"><span class="disclaimer-mark">i</span><p><strong>Deployment boundary.</strong> Security headers and health checks do not provide authentication, authorization, TLS termination or rate limiting. Use an approved gateway before external exposure.</p><a href="/docs" target="_blank" rel="noreferrer">API reference ↗</a></div>
+        </section>
+
+        <footer class="app-footer"><span>RAIN <b>·</b> ROAD ACCIDENT RISK INTELLIGENCE NETWORK</span><span>BUILT FOR TRANSPARENT SCREENING <i></i> <a href="/docs" target="_blank" rel="noreferrer">API DOCS ↗</a></span></footer>
+      </div>
+    </main>
+  </div>
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
