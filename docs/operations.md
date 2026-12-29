@@ -16,7 +16,7 @@ The readiness check confirms that the application has loaded its in-process scor
 
 ## Request tracing and logs
 
-Every response carries `X-Request-ID`. A caller-provided value is propagated only when it contains 1–64 ASCII letters, digits, periods, underscores, or hyphens. Missing or invalid values are replaced with a generated UUID.
+Successfully handled responses carry `X-Request-ID`. A caller-provided value is propagated only when it contains 1–64 ASCII letters, digits, periods, underscores, or hyphens. Missing or invalid values are replaced with a generated UUID.
 
 The HTTP middleware logs request ID, method, route template, status code, and elapsed milliseconds. Existing application logs record assessment completion metadata. Request bodies, query strings, and raw submitted observations are not written to application logs.
 

@@ -135,7 +135,7 @@ The completeness metric measures whether optional fields were supplied, not whet
 | `POST` | `/api/v1/risk-assessments/summary` | Aggregate risk and observation-quality metrics |
 | `GET` | `/docs` | Interactive OpenAPI documentation |
 
-All responses include an `X-Request-ID` header. A valid client-supplied ID is propagated; missing or invalid IDs are replaced with a generated UUID.
+Successfully handled responses include an `X-Request-ID` header. A valid client-supplied ID is propagated; missing or invalid IDs are replaced with a generated UUID.
 
 ## Input fields and defaults
 

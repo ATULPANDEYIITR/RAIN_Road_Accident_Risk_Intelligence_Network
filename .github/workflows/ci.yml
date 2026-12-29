@@ -69,7 +69,7 @@ jobs:
         run: docker compose config --quiet
       - name: Smoke-test running container
         run: |
-          docker run -d --name rain-api-smoke -p 127.0.0.1:8000:8000 rain-road-risk:ci
+          docker run -d --name rain-api-smoke -e RAIN_HOST=0.0.0.0 -p 127.0.0.1:8000:8000 rain-road-risk:ci
           for attempt in $(seq 1 20); do
             if curl --fail --silent http://127.0.0.1:8000/health/ready; then
               exit_code=0

@@ -1,8 +1,8 @@
 """Portfolio-level analytics for bounded groups of RAIN assessments."""
 
 from collections import Counter
-from statistics import mean, median
 from collections.abc import Sequence
+from statistics import mean, median
 
 from rain_risk.models import (
     FactorContributionSummary,
@@ -33,9 +33,8 @@ def summarize_portfolio(
 ) -> RiskPortfolioSummary:
     """Aggregate individual assessments without changing the underlying score.
 
-    The function requires one assessment per input segment. Missing optional
-    observations are counted from Pydantic's supplied-field metadata rather
-    than inferred from their default values.
+    Missing optional observations are counted from Pydantic's supplied-field
+    metadata rather than inferred from their default values.
     """
     if not segments or len(segments) != len(assessments):
         raise ValueError("segments and assessments must have the same non-zero length")

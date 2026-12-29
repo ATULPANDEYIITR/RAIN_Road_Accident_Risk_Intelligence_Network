@@ -75,3 +75,17 @@ def test_summary_rejects_more_than_one_hundred_assessments() -> None:
 
     with pytest.raises(ValueError, match="limited to 100"):
         summarize_portfolio(segments, results)
+
+
+def test_explicitly_supplied_default_counts_as_observed() -> None:
+    segment = RoadSegmentInput(
+        speed_limit_kmh=50,
+        observed_speed_kmh=50,
+        traffic_volume_vph=1000,
+    )
+    summary = summarize_portfolio([segment], [assess_segment(segment)])
+
+    assert summary.observed_optional_observations == 1
+    assert summary.possible_optional_observations == 10
+    assert summary.observation_completeness_percentage == 10.0
+    assert "traffic_volume_vph" not in summary.defaulted_fields
