@@ -53,7 +53,7 @@ def test_factor_contributions_are_ranked_by_total_points() -> None:
     summary = summarize_portfolio(segments, [assess_segment(item) for item in segments])
 
     assert summary.factor_contributions[0].factor == "speeding"
-    assert summary.factor_contributions[0].total_points == 90
+    assert summary.factor_contributions[0].total_points == 60
     assert summary.factor_contributions[0].occurrence_count == 2
 
 

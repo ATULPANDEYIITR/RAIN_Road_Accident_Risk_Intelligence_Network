@@ -74,3 +74,32 @@ def test_portfolio_summary_endpoint_reports_aggregate_metrics() -> None:
     assert body["high_or_critical_count"] == 1
     assert body["observation_completeness_percentage"] == 5.0
     assert body["factor_contributions"][0]["factor"] == "speeding"
+
+
+def test_readiness_probe_reports_loaded_scoring_engine() -> None:
+    response = client.get("/health/ready")
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "status": "ready",
+        "checks": {"scoring_engine": "available"},
+    }
+
+
+def test_request_id_and_security_headers_are_added() -> None:
+    response = client.get("/health", headers={"X-Request-ID": "client-trace-17"})
+
+    assert response.headers["X-Request-ID"] == "client-trace-17"
+    assert response.headers["X-Content-Type-Options"] == "nosniff"
+    assert response.headers["X-Frame-Options"] == "DENY"
+    assert response.headers["Referrer-Policy"] == "no-referrer"
+    assert response.headers["Cache-Control"] == "no-store"
+
+
+def test_invalid_request_id_is_replaced() -> None:
+    response = client.get("/health", headers={"X-Request-ID": "bad\\nrequest-id"})
+
+    request_id = response.headers["X-Request-ID"]
+    assert request_id != "bad\\nrequest-id"
+    assert len(request_id) == 32
+    assert all(character in "0123456789abcdef" for character in request_id)

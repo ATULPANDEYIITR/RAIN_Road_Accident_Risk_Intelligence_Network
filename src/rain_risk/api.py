@@ -2,6 +2,7 @@
 
 import logging
 import os
+from time import perf_counter
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
@@ -10,6 +11,7 @@ from fastapi.responses import JSONResponse
 from rain_risk import __version__
 from rain_risk.analytics import summarize_portfolio
 from rain_risk.engine import DISCLAIMER, MODEL_VERSION, assess_segment
+from rain_risk.observability import apply_security_headers, resolve_request_id
 from rain_risk.models import (
     BatchAssessmentRequest,
     BatchAssessmentResponse,
@@ -57,8 +59,16 @@ def service_info() -> dict[str, str]:
 
 
 @app.get("/health", tags=["operations"])
+@app.get("/health/live", tags=["operations"])
 def health() -> dict[str, str]:
+    """Liveness probe retained at /health for backwards compatibility."""
     return {"status": "ok"}
+
+
+@app.get("/health/ready", tags=["operations"])
+def readiness() -> dict[str, object]:
+    """Readiness probe for the stateless service and its loaded scoring engine."""
+    return {"status": "ready", "checks": {"scoring_engine": "available"}}
 
 
 @app.get("/api/v1/model-info", tags=["risk"])
@@ -102,3 +112,30 @@ def create_portfolio_summary(request: BatchAssessmentRequest) -> RiskPortfolioSu
     results = [assess_segment(segment) for segment in request.assessments]
     logger.info("Completed RAIN portfolio summary count=%s", len(results))
     return summarize_portfolio(request.assessments, results)
+
+
+@app.middleware("http")
+async def request_observability(request: Request, call_next):
+    """Attach a safe correlation ID and record latency without logging payloads."""
+    request_id = resolve_request_id(request.headers.get("X-Request-ID"))
+    started_at = perf_counter()
+    status_code = 500
+    response = None
+    try:
+        response = await call_next(request)
+        status_code = response.status_code
+        response.headers["X-Request-ID"] = request_id
+        apply_security_headers(response)
+        return response
+    finally:
+        duration_ms = (perf_counter() - started_at) * 1000
+        route = request.scope.get("route")
+        route_path = getattr(route, "path", "unmatched")
+        logger.info(
+            "request_completed request_id=%s method=%s route=%s status_code=%s duration_ms=%.2f",
+            request_id,
+            request.method,
+            route_path,
+            status_code,
+            duration_ms,
+        )
