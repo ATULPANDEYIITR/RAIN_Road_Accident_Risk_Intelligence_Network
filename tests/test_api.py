@@ -49,3 +49,28 @@ def test_batch_endpoint_returns_each_assessment() -> None:
     assert response.json()["count"] == 2
     assert len(response.json()["results"]) == 2
     assert response.json()["results"][1]["segment_id"] == "B-2"
+
+
+def test_portfolio_summary_endpoint_reports_aggregate_metrics() -> None:
+    response = client.post(
+        "/api/v1/risk-assessments/summary",
+        json={
+            "assessments": [
+                BASE_SEGMENT,
+                {
+                    **BASE_SEGMENT,
+                    "segment_id": "B-2",
+                    "observed_speed_kmh": 80,
+                    "traffic_volume_vph": 5000,
+                },
+            ]
+        },
+    )
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["assessment_count"] == 2
+    assert body["risk_band_counts"]["low"] == 1
+    assert body["high_or_critical_count"] == 1
+    assert body["observation_completeness_percentage"] == 5.0
+    assert body["factor_contributions"][0]["factor"] == "speeding"

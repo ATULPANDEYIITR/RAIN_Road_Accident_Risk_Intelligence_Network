@@ -8,11 +8,13 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from rain_risk import __version__
+from rain_risk.analytics import summarize_portfolio
 from rain_risk.engine import DISCLAIMER, MODEL_VERSION, assess_segment
 from rain_risk.models import (
     BatchAssessmentRequest,
     BatchAssessmentResponse,
     RiskAssessment,
+    RiskPortfolioSummary,
     RoadSegmentInput,
 )
 
@@ -88,3 +90,15 @@ def create_batch_assessment(request: BatchAssessmentRequest) -> BatchAssessmentR
     results = [assess_segment(segment) for segment in request.assessments]
     logger.info("Completed RAIN batch assessment count=%s", len(results))
     return BatchAssessmentResponse(count=len(results), results=results)
+
+
+@app.post(
+    "/api/v1/risk-assessments/summary",
+    response_model=RiskPortfolioSummary,
+    tags=["analytics"],
+)
+def create_portfolio_summary(request: BatchAssessmentRequest) -> RiskPortfolioSummary:
+    """Return aggregate risk and observation-quality metrics for up to 100 segments."""
+    results = [assess_segment(segment) for segment in request.assessments]
+    logger.info("Completed RAIN portfolio summary count=%s", len(results))
+    return summarize_portfolio(request.assessments, results)

@@ -109,3 +109,38 @@ class BatchAssessmentRequest(BaseModel):
 class BatchAssessmentResponse(BaseModel):
     count: int = Field(ge=1, le=100)
     results: list[RiskAssessment]
+
+
+class RiskBandCounts(BaseModel):
+    """Counts for every supported risk band, including zero-count bands."""
+
+    low: int = Field(default=0, ge=0)
+    moderate: int = Field(default=0, ge=0)
+    high: int = Field(default=0, ge=0)
+    critical: int = Field(default=0, ge=0)
+
+
+class FactorContributionSummary(BaseModel):
+    """Aggregated contribution for one scoring factor."""
+
+    factor: str
+    occurrence_count: int = Field(ge=0)
+    total_points: int = Field(ge=0)
+
+
+class RiskPortfolioSummary(BaseModel):
+    """Aggregate screening metrics for a bounded portfolio of road segments."""
+
+    assessment_count: int = Field(ge=1, le=100)
+    minimum_score: int = Field(ge=0, le=100)
+    median_score: float = Field(ge=0, le=100)
+    mean_score: float = Field(ge=0, le=100)
+    maximum_score: int = Field(ge=0, le=100)
+    risk_band_counts: RiskBandCounts
+    high_or_critical_count: int = Field(ge=0, le=100)
+    high_or_critical_percentage: float = Field(ge=0, le=100)
+    observed_optional_observations: int = Field(ge=0)
+    possible_optional_observations: int = Field(ge=1)
+    observation_completeness_percentage: float = Field(ge=0, le=100)
+    defaulted_fields: dict[str, int]
+    factor_contributions: list[FactorContributionSummary]
