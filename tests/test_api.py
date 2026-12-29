@@ -21,6 +21,7 @@ def test_root_endpoint_discloses_docs_and_health() -> None:
     assert response.status_code == 200
     assert response.json()["docs"] == "/docs"
     assert response.json()["health"] == "/health"
+    assert response.json()["app"] == "/app"
 
 
 def test_model_info_discloses_uncalibrated_score_semantics() -> None:
@@ -103,3 +104,26 @@ def test_invalid_request_id_is_replaced() -> None:
     assert request_id != "bad\\nrequest-id"
     assert len(request_id) == 32
     assert all(character in "0123456789abcdef" for character in request_id)
+
+
+def test_dashboard_route_serves_accessible_html() -> None:
+    response = client.get("/app")
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/html")
+    assert "RAIN | Road Intelligence" in response.text
+    assert 'aria-label="Main navigation"' in response.text
+    assert "/static/styles.css" in response.text
+
+
+def test_dashboard_assets_are_served_by_fastapi() -> None:
+    stylesheet = client.get("/static/styles.css")
+    script = client.get("/static/app.js")
+    icon = client.get("/static/mark.svg")
+
+    assert stylesheet.status_code == 200
+    assert "prefers-reduced-motion" in stylesheet.text
+    assert script.status_code == 200
+    assert "risk-assessments/summary" in script.text
+    assert icon.status_code == 200
+    assert "<svg" in icon.text

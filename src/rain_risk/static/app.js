@@ -127,20 +127,20 @@
 
   function buildPayload(form) {
     const payload = {
-      speed_limit_kmh: Number(form.elements.speed_limit_kmh.value),
-      observed_speed_kmh: Number(form.elements.observed_speed_kmh.value)
+      speed_limit_kmh: Number($("speed_limit_kmh").value),
+      observed_speed_kmh: Number($("observed_speed_kmh").value)
     };
-    const segmentId = form.elements.segment_id.value.trim();
+    const segmentId = $("segment_id").value.trim();
     if (segmentId) payload.segment_id = segmentId;
     Object.entries(OPTIONAL_TYPES).forEach(([name, type]) => {
-      const raw = form.elements[name].value.trim();
+      const raw = $(name).value.trim();
       if (raw === "") return;
       if (type === "integer") payload[name] = Number.parseInt(raw, 10);
       else if (type === "float") payload[name] = Number(raw);
       else payload[name] = raw === "true";
     });
     ["road_surface", "lighting", "road_type", "time_of_day"].forEach((name) => {
-      const value = form.elements[name].value;
+      const value = $(name).value;
       if (value) payload[name] = value;
     });
     return payload;
@@ -419,6 +419,9 @@
           } else {
             const numeric = Number(raw);
             if (!Number.isFinite(numeric)) throw new Error(`Row ${index + 2}: ${header} must be numeric.`);
+            if (OPTIONAL_TYPES[header] === "integer" && !Number.isInteger(numeric)) {
+              throw new Error(`Row ${index + 2}: ${header} must be a whole number.`);
+            }
             record[header] = numeric;
           }
         } else if (header === "speed_limit_kmh") {
@@ -444,6 +447,10 @@
     const source = $("csv-input").value.trim();
     if (!source) {
       showToast("Add portfolio data", "Choose a CSV file or paste CSV content first.", "error");
+      return;
+    }
+    if (source.length > 1024 * 1024) {
+      showToast("CSV is too large", "Portfolio input is limited to 1 MB.", "error");
       return;
     }
     let assessments;

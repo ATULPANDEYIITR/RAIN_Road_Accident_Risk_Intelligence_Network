@@ -2,11 +2,13 @@
 
 import logging
 import os
+from pathlib import Path
 from time import perf_counter
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from rain_risk import __version__
 from rain_risk.analytics import summarize_portfolio
@@ -24,6 +26,8 @@ LOG_LEVEL = os.getenv("RAIN_LOG_LEVEL", "INFO").upper()
 logging.basicConfig(level=LOG_LEVEL if LOG_LEVEL in logging.getLevelNamesMapping() else "INFO")
 logger = logging.getLogger("rain_risk")
 
+STATIC_DIRECTORY = Path(__file__).parent / "static"
+
 app = FastAPI(
     title="RAIN Road Accident Risk Intelligence Network",
     summary="Explainable road-segment risk screening API",
@@ -35,6 +39,15 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url=None,
 )
+
+app.mount("/static", StaticFiles(directory=STATIC_DIRECTORY), name="static")
+
+
+@app.get("/app", include_in_schema=False, tags=["dashboard"])
+def dashboard() -> FileResponse:
+    """Serve the responsive browser dashboard."""
+    return FileResponse(STATIC_DIRECTORY / "index.html")
+
 
 
 @app.exception_handler(RequestValidationError)
@@ -55,6 +68,7 @@ def service_info() -> dict[str, str]:
         "version": __version__,
         "docs": "/docs",
         "health": "/health",
+        "app": "/app",
     }
 
 

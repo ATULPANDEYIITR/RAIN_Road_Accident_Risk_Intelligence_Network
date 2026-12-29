@@ -79,6 +79,8 @@ jobs:
           done
           test "${exit_code:-1}" -eq 0
           curl --fail --silent http://127.0.0.1:8000/api/v1/model-info
+          curl --fail --silent http://127.0.0.1:8000/app
+          curl --fail --silent http://127.0.0.1:8000/static/app.js
       - name: Remove smoke-test container
         if: always()
         run: docker rm --force rain-api-smoke || true

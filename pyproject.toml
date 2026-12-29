@@ -47,3 +47,6 @@ select = ["E", "F", "I", "B", "UP"]
 
 [tool.ruff.format]
 quote-style = "double"
+
+[tool.setuptools.package-data]
+rain_risk = ["static/*.html", "static/*.css", "static/*.js", "static/*.svg"]
