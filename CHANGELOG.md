@@ -2,6 +2,14 @@
 
 Notable changes to RAIN are recorded here.
 
+## Unreleased
+
+- Added bounded portfolio analytics for score statistics, risk-band distribution, factor contributions, and optional-field completeness.
+- Added request ID validation/generation, latency and status logging, conservative security headers, and readiness/liveness probes.
+- Expanded validation, analytics, API, and observability regression coverage.
+- Added coverage enforcement, installed-dependency vulnerability auditing, Dependabot configuration, and container runtime smoke testing to CI.
+- Added analytics, operations, and model-governance documentation.
+
 ## 0.1.0 - 2026-12-22
 
 - Replaced the initialization placeholder with an explainable, stateless FastAPI road-risk screening service.

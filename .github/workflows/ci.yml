@@ -37,13 +37,28 @@ jobs:
         run: ruff format --check .
       - name: Compile
         run: python -m compileall -q src main.py
-      - name: Test
-        run: pytest
+      - name: Test with coverage
+        run: pytest --cov=rain_risk --cov-report=term-missing --cov-fail-under=80
       - name: Build wheel
         run: python -m build --wheel
 
+  dependency-audit:
+    name: Dependency vulnerability audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install project and audit tool
+        run: python -m pip install --upgrade pip && python -m pip install -e ".[dev]"
+      - name: Audit installed dependencies
+        run: pip-audit
+
   container-build:
-    name: Build container image
+    name: Build and smoke-test container
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -52,3 +67,18 @@ jobs:
         run: docker build --tag rain-road-risk:ci .
       - name: Validate Compose configuration
         run: docker compose config --quiet
+      - name: Smoke-test running container
+        run: |
+          docker run -d --name rain-api-smoke -p 127.0.0.1:8000:8000 rain-road-risk:ci
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:8000/health/ready; then
+              exit_code=0
+              break
+            fi
+            sleep 1
+          done
+          test "${exit_code:-1}" -eq 0
+          curl --fail --silent http://127.0.0.1:8000/api/v1/model-info
+      - name: Remove smoke-test container
+        if: always()
+        run: docker rm --force rain-api-smoke || true

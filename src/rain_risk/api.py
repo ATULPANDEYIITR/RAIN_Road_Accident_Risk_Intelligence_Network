@@ -11,7 +11,6 @@ from fastapi.responses import JSONResponse
 from rain_risk import __version__
 from rain_risk.analytics import summarize_portfolio
 from rain_risk.engine import DISCLAIMER, MODEL_VERSION, assess_segment
-from rain_risk.observability import apply_security_headers, resolve_request_id
 from rain_risk.models import (
     BatchAssessmentRequest,
     BatchAssessmentResponse,
@@ -19,6 +18,7 @@ from rain_risk.models import (
     RiskPortfolioSummary,
     RoadSegmentInput,
 )
+from rain_risk.observability import apply_security_headers, resolve_request_id
 
 LOG_LEVEL = os.getenv("RAIN_LOG_LEVEL", "INFO").upper()
 logging.basicConfig(level=LOG_LEVEL if LOG_LEVEL in logging.getLevelNamesMapping() else "INFO")

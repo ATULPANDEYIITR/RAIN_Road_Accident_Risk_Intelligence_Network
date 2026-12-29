@@ -2,7 +2,7 @@
 
 from collections import Counter
 from statistics import mean, median
-from typing import Sequence
+from collections.abc import Sequence
 
 from rain_risk.models import (
     FactorContributionSummary,
