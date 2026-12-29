@@ -29,12 +29,6 @@
   const $ = (id) => document.getElementById(id);
   const all = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
-  function escapeText(value) {
-    return String(value ?? "").replace(/[&<>"']/g, (char) => ({
-      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-    })[char]);
-  }
-
   function showToast(title, message, type = "success") {
     const toast = document.createElement("div");
     toast.className = `toast ${type === "error" ? "error" : ""}`;
@@ -230,6 +224,7 @@
     }
     $("assessment-model-version").textContent = result.model_version || "—";
     SESSION.assessments.unshift(result);
+    SESSION.assessments = SESSION.assessments.slice(0, 100);
     renderOverview();
     showToast("Assessment complete", `Risk index ${score} · ${band.label} band`);
   }
@@ -547,10 +542,41 @@
         factors.append(row);
       });
     }
-    $("portfolio-count-chip").textContent = `${summary.assessment_count} SEGMENTS`;
+    data.results.forEach((item) => {
+      SESSION.assessments.unshift(item);
+    });
+    SESSION.assessments = SESSION.assessments.slice(0, 100);
+    renderPortfolioTable();
+    renderOverview();
+  }
+
+  function renderPortfolioTable() {
+    if (!SESSION.portfolio) return;
+    const filter = $("portfolio-filter").value;
+    const search = $("portfolio-search").value.trim().toLowerCase();
+    const sort = $("portfolio-sort").value;
+    const rows = SESSION.portfolio.results.filter((item) => {
+      const matchesBand = filter === "all" || item.risk_band === filter;
+      const label = (item.segment_id || "Unlabelled").toLowerCase();
+      return matchesBand && label.includes(search);
+    });
+    if (sort === "score-desc") rows.sort((a, b) => b.risk_score - a.risk_score);
+    else if (sort === "score-asc") rows.sort((a, b) => a.risk_score - b.risk_score);
+    else rows.sort((a, b) => String(a.segment_id || "").localeCompare(String(b.segment_id || "")));
+    $("portfolio-count-chip").textContent = `${rows.length} / ${SESSION.portfolio.results.length} SEGMENTS`;
     const table = $("portfolio-table-body");
     table.replaceChildren();
-    data.results.forEach((item) => {
+    if (!rows.length) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 4;
+      td.className = "no-table-results";
+      td.textContent = "No segments match the selected search and risk-band filters.";
+      tr.append(td);
+      table.append(tr);
+      return;
+    }
+    rows.forEach((item) => {
       const row = document.createElement("tr");
       const segment = document.createElement("td");
       segment.textContent = item.segment_id || "Unlabelled";
@@ -565,9 +591,24 @@
       model.textContent = item.model_version || "—";
       row.append(segment, score, bandCell, model);
       table.append(row);
-      SESSION.assessments.unshift(item);
     });
+  }
+
+  function clearSession() {
+    SESSION.assessments = [];
+    SESSION.lastAssessment = null;
+    SESSION.portfolio = null;
+    portfolioExport = null;
+    $("assessment-form").reset();
+    $("csv-input").value = "";
+    $("csv-file").value = "";
+    $("file-name").textContent = "No file selected";
+    $("portfolio-results").hidden = true;
+    $("result-empty").hidden = false;
+    $("result-populated").hidden = true;
+    $("result-status").textContent = "AWAITING INPUT";
     renderOverview();
+    showToast("Session cleared", "Browser-session assessment results and portfolio output were cleared.");
   }
 
   function exportPortfolio() {
@@ -679,6 +720,10 @@
     $("run-portfolio").addEventListener("click", runPortfolio);
     $("download-template").addEventListener("click", downloadTemplate);
     $("export-portfolio").addEventListener("click", exportPortfolio);
+    $("clear-session").addEventListener("click", clearSession);
+    $("portfolio-filter").addEventListener("change", renderPortfolioTable);
+    $("portfolio-sort").addEventListener("change", renderPortfolioTable);
+    $("portfolio-search").addEventListener("input", renderPortfolioTable);
     $("refresh-operations").addEventListener("click", refreshOperations);
     $("refresh-all").addEventListener("click", refreshOperations);
     $("mobile-menu").addEventListener("click", () => {

@@ -100,7 +100,7 @@
 
           <div class="section-heading">
             <div><span class="section-kicker">YOUR SESSION</span><h2>Intelligence at a glance</h2></div>
-            <span class="session-note"><span class="live-dot"></span> Live session metrics</span>
+            <div class="session-controls"><span class="session-note"><span class="live-dot"></span> Live session metrics</span><button class="text-button" id="clear-session" type="button">Clear session ×</button></div>
           </div>
           <div class="metric-grid">
             <article class="metric-card metric-cyan">
@@ -245,7 +245,7 @@
               <article class="panel distribution-panel"><div class="panel-heading"><div><span class="section-kicker">RISK LANDSCAPE</span><h3>Band distribution</h3></div></div><div class="portfolio-band-bars" id="portfolio-band-bars"></div></article>
               <article class="panel distribution-panel"><div class="panel-heading"><div><span class="section-kicker">CONTRIBUTION ANALYSIS</span><h3>Factors by total points</h3></div></div><div class="factor-bars" id="portfolio-factor-bars"></div></article>
             </div>
-            <article class="panel portfolio-table-panel"><div class="panel-heading"><div><span class="section-kicker">SEGMENT REGISTER</span><h3>Assessment results</h3></div><span class="panel-chip" id="portfolio-count-chip">0 SEGMENTS</span></div><div class="table-scroll"><table class="data-table"><thead><tr><th>SEGMENT</th><th>INDEX</th><th>RISK BAND</th><th>MODEL</th></tr></thead><tbody id="portfolio-table-body"></tbody></table></div></article>
+            <article class="panel portfolio-table-panel"><div class="panel-heading table-heading"><div><span class="section-kicker">SEGMENT REGISTER</span><h3>Assessment results</h3></div><div class="table-controls"><input class="field-control table-search" id="portfolio-search" type="search" placeholder="Find a segment…" aria-label="Search portfolio segments"><select class="field-control table-select" id="portfolio-filter" aria-label="Filter by risk band"><option value="all">All bands</option><option value="low">Low</option><option value="moderate">Moderate</option><option value="high">High</option><option value="critical">Critical</option></select><select class="field-control table-select" id="portfolio-sort" aria-label="Sort portfolio results"><option value="score-desc">Highest score</option><option value="score-asc">Lowest score</option><option value="name-asc">Segment A–Z</option></select><span class="panel-chip" id="portfolio-count-chip">0 SEGMENTS</span></div></div><div class="table-scroll"><table class="data-table"><thead><tr><th>SEGMENT</th><th>INDEX</th><th>RISK BAND</th><th>MODEL</th></tr></thead><tbody id="portfolio-table-body"></tbody></table></div></article>
           </div>
         </section>
 
