@@ -4,7 +4,7 @@ import pytest
 
 from rain_risk.analytics import summarize_portfolio
 from rain_risk.engine import assess_segment
-from rain_risk.models import RiskBand, RoadSegmentInput
+from rain_risk.models import RoadSegmentInput
 
 
 def test_portfolio_summary_reports_scores_bands_and_completeness() -> None:
