@@ -35,12 +35,33 @@ jobs:
         run: ruff check .
       - name: Check formatting
         run: ruff format --check .
-      - name: Compile
+      - name: Compile Python
         run: python -m compileall -q src main.py
+      - name: Check dashboard JavaScript syntax
+        run: node --check src/rain_risk/static/app.js
       - name: Test with coverage
         run: pytest --cov=rain_risk --cov-report=term-missing --cov-fail-under=80
       - name: Build wheel
         run: python -m build --wheel
+      - name: Verify dashboard assets are packaged
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          wheel = next(Path("dist").glob("*.whl"))
+          with ZipFile(wheel) as archive:
+              names = set(archive.namelist())
+          required = {
+              "rain_risk/static/index.html",
+              "rain_risk/static/styles.css",
+              "rain_risk/static/app.js",
+              "rain_risk/static/mark.svg",
+          }
+          missing = required - names
+          if missing:
+              raise SystemExit(f"Wheel is missing dashboard assets: {sorted(missing)}")
+          print("All dashboard assets are present in the wheel.")
+          PY
 
   dependency-audit:
     name: Dependency vulnerability audit

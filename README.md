@@ -14,6 +14,7 @@ The current engine is a **deterministic heuristic**, not a trained or calibrated
 - Request correlation IDs, request-duration logging, conservative security response headers, and separate liveness/readiness probes.
 - Input range, enum, unknown-field, and non-finite-number validation.
 - Stateless operation: assessment inputs and results are not saved by the service.
+- Responsive dashboard at `/app` with road assessment, portfolio CSV import/export, live risk visuals, session activity, and system-health checks.
 - Python package, command-line example, Docker image, Compose configuration, and GitHub Actions CI with coverage and dependency auditing.
 
 ## Requirements
@@ -55,7 +56,9 @@ After installation, start the service:
 rain-serve
 ```
 
-The default address is `http://127.0.0.1:8000`. Open `http://127.0.0.1:8000/docs` for the interactive API schema.
+The default address is `http://127.0.0.1:8000`. Open `http://127.0.0.1:8000/app` for the RAIN dashboard or `http://127.0.0.1:8000/docs` for the interactive API schema.
+
+The dashboard is served by the same FastAPI application at `/app`; its CSS, JavaScript and icon are served from `/static`. It requires no separate Node.js build, database, charting CDN, or frontend service. See [docs/dashboard-guide.md](docs/dashboard-guide.md) for the interaction guide.
 
 Configuration is read from environment variables:
 
@@ -133,6 +136,8 @@ The completeness metric measures whether optional fields were supplied, not whet
 | `POST` | `/api/v1/risk-assessments` | Assess one road segment |
 | `POST` | `/api/v1/risk-assessments/batch` | Assess 1–100 road segments |
 | `POST` | `/api/v1/risk-assessments/summary` | Aggregate risk and observation-quality metrics |
+| `GET` | `/app` | Responsive interactive RAIN dashboard |
+| `GET` | `/static/*` | Dashboard styles, JavaScript and icon assets |
 | `GET` | `/docs` | Interactive OpenAPI documentation |
 
 Successfully handled responses include an `X-Request-ID` header. A valid client-supplied ID is propagated; missing or invalid IDs are replaced with a generated UUID.
@@ -171,6 +176,7 @@ These weights are initial engineering assumptions. They have not been fitted to 
 - [Analytics](docs/analytics.md) explains portfolio metrics and completeness semantics.
 - [Operations](docs/operations.md) covers probes, request tracing, logs, headers, and deployment boundaries.
 - [Model governance](docs/model-governance.md) defines change control and validation requirements.
+- [Dashboard guide](docs/dashboard-guide.md) explains UI workflows, CSV format, filtering, exports and browser-session behaviour.
 
 ## Tests and quality checks
 
