@@ -17,7 +17,7 @@ RAIN (Road Accident Risk Intelligence Network) provides an explainable, stateles
 - [x] README, architecture, scoring methodology, configuration, deployment, changelog, and troubleshooting documentation are complete.
 - [x] The app installs, tests, and starts locally using the documented commands.
 - [x] A fresh GitHub Actions checkout completed all original verification jobs successfully on commit `855298bdc2230de3b34debfa41c00cf32ce45d75` (run #8).
-- [ ] The new development branch passes its expanded coverage, dependency-audit, and container smoke-test workflow.
+- [x] The new development branch passed its expanded coverage, dependency-audit, and container smoke-test workflow on CI run #11 (Python 3.11–3.13; 38 tests and 97.18% coverage per matrix job).
 - [ ] A backup/release Git tag is created when the connected GitHub capabilities permit it.
 - [ ] A hosted live URL is available when an authorised deployment target and credentials exist.
 
@@ -43,13 +43,13 @@ RAIN (Road Accident Risk Intelligence Network) provides an explainable, stateles
 - [x] Preserve the existing Docker and Compose model.
 - [x] Extend CI with test coverage, dependency auditing, and container runtime smoke testing.
 - [x] Add Dependabot configuration for Python dependencies and GitHub Actions.
-- [ ] Verify the branch's complete CI workflow before declaring the milestone done.
+- [x] Verify the branch's complete CI workflow before declaring the milestone done (run #11 passed all five jobs).
 
 ### P4 — Documentation and governance
 - [x] Document portfolio metric definitions and interpretation limits.
 - [x] Add operations, probes, request tracing, and deployment guidance.
 - [x] Add explicit scoring/model change-control requirements.
-- [ ] Review the final branch diff and remote CI evidence before creating a review PR.
+- [x] Review the final branch diff and remote CI evidence before creating PR #1 (open, unmerged).
 
 ## Constraints and decisions
 

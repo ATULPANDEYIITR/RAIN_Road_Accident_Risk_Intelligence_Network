@@ -9,7 +9,8 @@
 - Visibility: public; archived: false.
 - Original safety backup branch: `backup-before-agent`.
 - Current development branch: `feat/rain-operational-intelligence-20261229`
-- Development base commit: `855298bdc2230de3b34debfa41c00cf32ce45d75`.
+- Development base commit: `855298bdc2230de3b34debfa41c00cf32ce45d75`
+- Latest validated development commit: `9ccc0de501ccca1e154c7f68ee47f3c7f74e1650`.
 
 ## Initial repository assessment
 
